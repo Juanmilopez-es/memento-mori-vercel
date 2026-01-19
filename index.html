@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memento Mori: La Vida en Veces y Semanas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+        }
+
+        .grid-cell {
+            width: 8px;
+            height: 8px;
+            border-radius: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .cell-dead {
+            background-color: #1a1a1a;
+        }
+
+        .cell-empty {
+            background-color: transparent;
+            border: 1px solid #2a2a2a;
+        }
+
+        .cell-moment {
+            background-color: #00FFFF;
+            box-shadow: 0 0 8px #00FFFF, 0 0 16px rgba(0, 255, 255, 0.4);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 8px #00FFFF, 0 0 16px rgba(0, 255, 255, 0.4);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 12px #00FFFF, 0 0 24px rgba(0, 255, 255, 0.6);
+                transform: scale(1.1);
+            }
+        }
+
+        .number-giant {
+            font-size: clamp(4rem, 15vw, 12rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #00FFFF 0%, #00CED1 50%, #008B8B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 60px rgba(0, 255, 255, 0.3);
+            line-height: 1;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(52, 8px);
+            gap: 2px;
+            justify-content: center;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .input-field {
+            background-color: #111111;
+            border: 1px solid #333333;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00FFFF;
+            box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00FFFF 0%, #008B8B 100%);
+            color: #000000;
+            font-weight: 600;
+            padding: 16px 32px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .scroll-hint {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <!-- Hero Section -->
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center px-4">
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl font-light tracking-tight mb-4">
+                <span class="font-semibold">MEMENTO</span> MORI
+            </h1>
+            <p class="text-gray-500 text-lg md:text-xl max-w-2xl mx-auto">
+                La Vida en Veces y Semanas
+            </p>
+        </div>
+
+        <!-- Form -->
+        <div class="w-full max-w-md space-y-6">
+            <div>
+                <label class="block text-gray-400 text-sm mb-2">Tu edad actual</label>
+                <input type="number" id="age" class="input-field" placeholder="35" min="1" max="100">
+            </div>
+
+            <div>
+                <label class="block text-gray-400 text-sm mb-2">¿Qué actividad o persona defines?</label>
+                <input type="text" id="activity" class="input-field" placeholder="Ver a mis padres">
+            </div>
+
+            <div>
+                <label class="block text-gray-400 text-sm mb-2">¿Cuántas veces al año ocurre?</label>
+                <input type="number" id="timesPerYear" class="input-field" placeholder="10" min="1">
+            </div>
+
+            <div>
+                <label class="block text-gray-400 text-sm mb-2">¿Cuántos años más crees que podrás hacerlo?</label>
+                <input type="number" id="yearsLeft" class="input-field" placeholder="20" min="1" max="90">
+            </div>
+
+            <button id="calculateBtn" class="btn-primary w-full mt-8">
+                Ver mi realidad
+            </button>
+        </div>
+
+        <p class="text-gray-600 text-xs mt-12 max-w-sm text-center">
+            "La vida no se mide en años, sino en los momentos que realmente importan."
+        </p>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="hidden min-h-screen px-4 py-16">
+        <!-- Section 1: El Dato Duro -->
+        <div id="hardData" class="text-center mb-20 pt-8">
+            <p class="text-gray-500 text-sm uppercase tracking-widest mb-4">Te quedan exactamente</p>
+            <div class="number-giant" id="totalNumber">0</div>
+            <p class="text-gray-400 text-xl md:text-2xl mt-6 max-w-2xl mx-auto" id="resultPhrase">
+                veces para <span id="activityName" class="text-cyan-400"></span> en tu vida.
+            </p>
+            <div class="mt-8 text-gray-600 text-sm">
+                <span id="calculation"></span>
+            </div>
+        </div>
+
+        <!-- Scroll Hint -->
+        <div class="text-center mb-12">
+            <p class="text-gray-600 text-sm mb-2">Desplázate para ver tu mapa vital</p>
+            <svg class="w-6 h-6 mx-auto text-gray-600 scroll-hint" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+
+        <!-- Section 2: El Mapa de la Escasez -->
+        <div id="scarcityMap" class="max-w-4xl mx-auto">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-light text-gray-300 mb-2">El Mapa de la Escasez</h2>
+                <p class="text-gray-500 text-sm">Cada cuadrito = 1 semana de vida. 90 años. 4,680 semanas.</p>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap justify-center gap-6 mb-8 text-sm">
+                <div class="flex items-center gap-2">
+                    <div class="legend-dot bg-[#1a1a1a]"></div>
+                    <span class="text-gray-500">Vivido</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="legend-dot border border-[#2a2a2a]"></div>
+                    <span class="text-gray-500">Futuro incierto</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="legend-dot bg-cyan-400 shadow-lg shadow-cyan-400/50"></div>
+                    <span class="text-gray-500">Tus momentos</span>
+                </div>
+            </div>
+
+            <!-- Year Labels -->
+            <div class="flex justify-center mb-2">
+                <div class="w-8"></div>
+                <div class="flex justify-between text-xs text-gray-600" style="width: 542px;">
+                    <span>Sem 1</span>
+                    <span>Sem 26</span>
+                    <span>Sem 52</span>
+                </div>
+            </div>
+
+            <!-- Grid Container with Year Labels -->
+            <div class="flex justify-center">
+                <div class="flex">
+                    <!-- Year labels column -->
+                    <div id="yearLabels" class="flex flex-col text-xs text-gray-600 pr-2" style="gap: 2px;">
+                    </div>
+                    <!-- Grid -->
+                    <div id="grid" class="grid-container">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="mt-12 grid grid-cols-3 gap-4 max-w-lg mx-auto text-center">
+                <div class="bg-[#0a0a0a] rounded-lg p-4">
+                    <div class="text-2xl font-semibold text-gray-400" id="weeksLived">0</div>
+                    <div class="text-xs text-gray-600">Semanas vividas</div>
+                </div>
+                <div class="bg-[#0a0a0a] rounded-lg p-4">
+                    <div class="text-2xl font-semibold text-cyan-400" id="momentsCount">0</div>
+                    <div class="text-xs text-gray-600">Momentos restantes</div>
+                </div>
+                <div class="bg-[#0a0a0a] rounded-lg p-4">
+                    <div class="text-2xl font-semibold text-gray-400" id="weeksFuture">0</div>
+                    <div class="text-xs text-gray-600">Semanas futuras</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="text-center mt-16 mb-8">
+            <button id="resetBtn" class="text-gray-500 hover:text-cyan-400 transition-colors text-sm underline">
+                Calcular de nuevo
+            </button>
+        </div>
+
+        <!-- Final Quote -->
+        <div class="text-center mt-8 pb-16">
+            <p class="text-gray-600 text-sm italic max-w-md mx-auto">
+                "No es que tengamos poco tiempo, sino que perdemos mucho."
+                <span class="block mt-1 text-gray-700">— Séneca</span>
+            </p>
+        </div>
+    </section>
+
+    <script>
+        // DOM Elements
+        const ageInput = document.getElementById('age');
+        const activityInput = document.getElementById('activity');
+        const timesPerYearInput = document.getElementById('timesPerYear');
+        const yearsLeftInput = document.getElementById('yearsLeft');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const heroSection = document.getElementById('hero');
+        const resultsSection = document.getElementById('results');
+        const gridContainer = document.getElementById('grid');
+        const yearLabelsContainer = document.getElementById('yearLabels');
+
+        // Constants
+        const TOTAL_YEARS = 90;
+        const WEEKS_PER_YEAR = 52;
+        const TOTAL_WEEKS = TOTAL_YEARS * WEEKS_PER_YEAR; // 4,680
+
+        // Fisher-Yates shuffle for random selection
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Generate random unique indices within a range
+        function getRandomIndices(start, end, count) {
+            const range = [];
+            for (let i = start; i < end; i++) {
+                range.push(i);
+            }
+            const shuffled = shuffleArray(range);
+            return new Set(shuffled.slice(0, Math.min(count, shuffled.length)));
+        }
+
+        // Render the grid
+        function renderGrid(age, yearsActiveLeft, totalMoments) {
+            gridContainer.innerHTML = '';
+            yearLabelsContainer.innerHTML = '';
+
+            const weeksLived = age * WEEKS_PER_YEAR;
+            const activeStartWeek = weeksLived;
+            const activeEndWeek = Math.min(weeksLived + (yearsActiveLeft * WEEKS_PER_YEAR), TOTAL_WEEKS);
+
+            // Get random indices for moments within the active period
+            const momentIndices = getRandomIndices(activeStartWeek, activeEndWeek, totalMoments);
+
+            // Create year labels
+            for (let year = 0; year < TOTAL_YEARS; year++) {
+                const label = document.createElement('div');
+                label.className = 'h-2 flex items-center justify-end';
+                if (year % 10 === 0) {
+                    label.textContent = year;
+                }
+                yearLabelsContainer.appendChild(label);
+            }
+
+            // Create grid cells
+            for (let i = 0; i < TOTAL_WEEKS; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+
+                if (i < weeksLived) {
+                    // Past - Dead cells
+                    cell.classList.add('cell-dead');
+                } else if (momentIndices.has(i)) {
+                    // Moment cells - bright cyan
+                    cell.classList.add('cell-moment');
+                } else {
+                    // Future - Empty cells
+                    cell.classList.add('cell-empty');
+                }
+
+                // Add slight delay for animation effect
+                cell.style.animationDelay = `${(i % 100) * 0.005}s`;
+
+                gridContainer.appendChild(cell);
+            }
+
+            // Update stats
+            document.getElementById('weeksLived').textContent = weeksLived.toLocaleString();
+            document.getElementById('momentsCount').textContent = totalMoments.toLocaleString();
+            document.getElementById('weeksFuture').textContent = (TOTAL_WEEKS - weeksLived).toLocaleString();
+        }
+
+        // Animate number counting
+        function animateNumber(element, target, duration = 1500) {
+            const start = 0;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+
+                // Easing function for smooth deceleration
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(start + (target - start) * easeOut);
+
+                element.textContent = current.toLocaleString();
+
+                if (progress < 1) {
+                    requestAnimationFrame(update);
+                }
+            }
+
+            requestAnimationFrame(update);
+        }
+
+        // Calculate and show results
+        function calculate() {
+            const age = parseInt(ageInput.value);
+            const activity = activityInput.value.trim();
+            const timesPerYear = parseInt(timesPerYearInput.value);
+            const yearsLeft = parseInt(yearsLeftInput.value);
+
+            // Validation
+            if (!age || !activity || !timesPerYear || !yearsLeft) {
+                alert('Por favor, completa todos los campos.');
+                return;
+            }
+
+            if (age < 1 || age > 100) {
+                alert('Por favor, ingresa una edad válida (1-100).');
+                return;
+            }
+
+            if (yearsLeft < 1 || yearsLeft > (TOTAL_YEARS - age)) {
+                alert(`Por favor, ingresa un número de años válido (1-${TOTAL_YEARS - age}).`);
+                return;
+            }
+
+            // Calculate total moments
+            const totalMoments = timesPerYear * yearsLeft;
+
+            // Update UI
+            document.getElementById('activityName').textContent = activity;
+            document.getElementById('calculation').textContent =
+                `${timesPerYear} veces/año × ${yearsLeft} años = ${totalMoments} veces`;
+
+            // Hide hero, show results
+            heroSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            resultsSection.classList.add('fade-in');
+
+            // Animate the big number
+            const totalNumberEl = document.getElementById('totalNumber');
+            animateNumber(totalNumberEl, totalMoments);
+
+            // Render the grid with a slight delay for dramatic effect
+            setTimeout(() => {
+                renderGrid(age, yearsLeft, totalMoments);
+            }, 500);
+
+            // Scroll to top of results
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Reset to form
+        function reset() {
+            resultsSection.classList.add('hidden');
+            resultsSection.classList.remove('fade-in');
+            heroSection.classList.remove('hidden');
+
+            // Clear inputs
+            ageInput.value = '';
+            activityInput.value = '';
+            timesPerYearInput.value = '';
+            yearsLeftInput.value = '';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event Listeners
+        calculateBtn.addEventListener('click', calculate);
+        resetBtn.addEventListener('click', reset);
+
+        // Allow Enter key to submit
+        document.querySelectorAll('.input-field').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculate();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
